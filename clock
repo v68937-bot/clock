@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>World Clock</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+      /* Basic Styling for Appearance */
+      body {
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        /* Use min-height 100vh to ensure centering works well */
+        min-height: 100vh; 
+        margin: 0;
+        background-color: #f4f4f9;
+        color: #333;
+      }
+      #time-wrapper {
+        background-color: #fff;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        text-align: center;
+        min-width: 250px;
+      }
+      h2 {
+        color: #1a73e8; /* Google Blue */
+        margin-bottom: 25px;
+        font-size: 1.8em;
+      }
+      #time-holder div {
+        margin: 15px 0;
+        font-size: 1.4em;
+        text-align: left;
+        display: flex;
+        justify-content: space-between;
+      }
+      #time-holder span:first-child {
+        font-weight: bold;
+        color: #555;
+      }
+      #time-holder span:last-child {
+        color: #007bff;
+        font-weight: 500;
+        min-width: 120px; /* Ensure space for time + abbreviation */
+        text-align: right;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="time-wrapper">
+      <h2>The World Clock 🌍</h2>
+      <div id="time-holder">
+        <div>
+          <span>GMT:</span>
+          <span id="gmt">Loading...</span>
+        </div>
+        <div>
+          <span>CET:</span>
+          <span id="cet">Loading...</span>
+        </div>
+        <div>
+          <span>EST:</span>
+          <span id="est">Loading...</span>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /**
+       * Updates the time for all time zones every second.
+       */
+      function updateClock() {
+        const now = new Date();
+
+        // Standard options for formatting the time (HH:MM:SS)
+        const timeOptions = {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false, // Use 24-hour format (e.g., 14:30:15)
+        };
+        
+        // Function to get time and the correct time zone abbreviation
+        function getTimeData(timeZoneId) {
+            // Get the formatted time string
+            const timeString = now.toLocaleTimeString('en-US', {
+                ...timeOptions,
+                timeZone: timeZoneId,
+            });
+
+            // Get the time zone abbreviation (e.g., EDT, CEST, UTC)
+            // This is done by asking for the full time string with a short zone name, then extracting the zone name.
+            const zoneAbbr = now.toLocaleTimeString('en-US', { 
+                timeZone: timeZoneId, 
+                timeZoneName: 'short' 
+            }).split(' ').pop(); // Gets the last word (the abbreviation)
+            
+            return { time: timeString, abbr: zoneAbbr };
+        }
+
+        // 1. GMT (Greenwich Mean Time)
+        const gmtData = getTimeData('UTC');
+        document.getElementById('gmt').textContent = `${gmtData.time} ${gmtData.abbr}`;
+
+        // 2. CET (Central European Time) - Using a common city (e.g., Paris)
+        const cetData = getTimeData('Europe/Paris');
+        document.getElementById('cet').textContent = `${cetData.time} ${cetData.abbr}`;
+
+        // 3. EST (Eastern Standard Time) - Using a common city (e.g., New York)
+        // This automatically handles the switch to EDT during daylight saving.
+        const estData = getTimeData('America/New_York');
+        document.getElementById('est').textContent = `${estData.time} ${estData.abbr}`;
+      }
+
+      // Initial call to display the clock immediately
+      updateClock();
+
+      // Update the clock every 1000 milliseconds (1 second)
+      setInterval(updateClock, 1000);
+    </script>
+  </body>
+</html>
